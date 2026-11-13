@@ -162,6 +162,30 @@ function findGuestsByQuery(query) {
   });
 }
 
+function wordsOf(s) {
+  return String(s).toLowerCase().split(/[\s,;.&+()\-\/]+/).filter(Boolean);
+}
+
+// Vrai si TOUS les mots tapés figurent comme mots entiers dans le nom du
+// groupe ou dans l'un des prénoms de "Noms (recherche)". "Louis" ne
+// correspond donc PAS à "Louise" : une correspondance partielle ne doit
+// jamais verrouiller/envoyer automatiquement l'invitation d'un autre invité.
+function matchesWholeWords(row, query) {
+  var qw = wordsOf(query);
+  if (!qw.length) return false;
+  var entries = [row.nomGroupe].concat(row.noms.split(','));
+  return entries.some(function (e) {
+    var ew = wordsOf(e);
+    return qw.every(function (w) { return ew.indexOf(w) !== -1; });
+  });
+}
+
+// Un seul résultat ET correspondance exacte (mots entiers) : on peut
+// continuer sans demander confirmation. Sinon, l'invité confirme lui-même.
+function isUnambiguousMatch(matches, query) {
+  return matches.length === 1 && matchesWholeWords(matches[0], query);
+}
+
 // Ne renvoie QUE le strict nécessaire à la désambiguïsation — jamais
 // l'email, le statut RSVP ou les événements.
 function searchGuests(query) {
@@ -177,7 +201,7 @@ function searchGuests(query) {
 // searchGuests), soit directement { guest / error } comme unlockGuest.
 function claimInvitation(query, email) {
   var matches = findGuestsByQuery(query);
-  if (matches.length !== 1) {
+  if (!isUnambiguousMatch(matches, query)) {
     return { results: matches.map(function (r) { return { id: r.id, nom: r.nomGroupe }; }) };
   }
   return unlockGuest(matches[0].id, email);
@@ -187,7 +211,7 @@ function claimInvitation(query, email) {
 // quand le nom n'est pas ambigu — utilisé par "Confirmer ma présence".
 function rsvpLookup(query) {
   var matches = findGuestsByQuery(query);
-  if (matches.length !== 1) {
+  if (!isUnambiguousMatch(matches, query)) {
     return { results: matches.map(function (r) { return { id: r.id, nom: r.nomGroupe }; }) };
   }
   return getRsvpInfo(matches[0].id);

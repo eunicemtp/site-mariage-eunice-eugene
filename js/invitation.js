@@ -182,8 +182,10 @@
           if (results.length === 0) {
             showNotFound(query, email);
           } else {
-            setFeedback('Plusieurs invitations correspondent — sélectionnez la vôtre :');
-            renderResults(results, email);
+            setFeedback(results.length === 1
+              ? 'Nous avons trouvé une invitation proche de ce nom. Est-ce bien la vôtre ?'
+              : 'Plusieurs invitations correspondent — sélectionnez la vôtre :');
+            renderResults(results, email, query);
           }
         })
         .catch(function () {
@@ -218,7 +220,7 @@
       }
     }
 
-    function renderResults(results, email) {
+    function renderResults(results, email, query) {
       resultsList.innerHTML = '';
       results.forEach(function (r) {
         var li = document.createElement('li');
@@ -233,6 +235,20 @@
         li.appendChild(btn);
         resultsList.appendChild(li);
       });
+
+      // Aucune ne correspond : l'invité n'est pas dans la liste.
+      var noneLi = document.createElement('li');
+      var noneBtn = document.createElement('button');
+      noneBtn.type = 'button';
+      noneBtn.className = 'guest-result-btn';
+      noneBtn.textContent = results.length === 1 ? "Ce n'est pas mon invitation" : "Aucune de ces invitations n'est la mienne";
+      noneBtn.addEventListener('click', function () {
+        clearResults();
+        showNotFound(query, email);
+      });
+      noneLi.appendChild(noneBtn);
+      resultsList.appendChild(noneLi);
+
       resultsList.hidden = false;
     }
 
@@ -276,10 +292,10 @@
             var results = data.results || [];
             if (results.length === 0) {
               setFeedback("Nous n'avons pas trouvé votre nom dans notre liste. Vérifiez l'orthographe, ou contactez-nous directement — coordonnées en bas de page.", true);
-            } else if (results.length === 1) {
-              claimNoEmail(results[0].id);
             } else {
-              setFeedback('Plusieurs invitations correspondent — sélectionnez la vôtre :');
+              setFeedback(results.length === 1
+                ? 'Nous avons trouvé une invitation proche de ce nom. Est-ce bien la vôtre ?'
+                : 'Plusieurs invitations correspondent — sélectionnez la vôtre :');
               renderResultsNoEmail(results);
             }
           })
@@ -304,6 +320,19 @@
         li.appendChild(btn);
         resultsList.appendChild(li);
       });
+
+      var noneLi = document.createElement('li');
+      var noneBtn = document.createElement('button');
+      noneBtn.type = 'button';
+      noneBtn.className = 'guest-result-btn';
+      noneBtn.textContent = results.length === 1 ? "Ce n'est pas mon invitation" : "Aucune de ces invitations n'est la mienne";
+      noneBtn.addEventListener('click', function () {
+        clearResults();
+        setFeedback("Nous n'avons pas trouvé votre nom dans notre liste. Vérifiez l'orthographe, ou contactez-nous directement — coordonnées en bas de page.", true);
+      });
+      noneLi.appendChild(noneBtn);
+      resultsList.appendChild(noneLi);
+
       resultsList.hidden = false;
     }
 
@@ -669,7 +698,9 @@
           if (results.length === 0) {
             setFeedback("Nous n'avons pas trouvé votre nom. Vérifiez l'orthographe, ou contactez-nous directement — coordonnées en bas de page.", true);
           } else {
-            setFeedback('Plusieurs invitations correspondent — sélectionnez la vôtre :');
+            setFeedback(results.length === 1
+              ? 'Nous avons trouvé une invitation proche de ce nom. Est-ce bien la vôtre ? Sélectionnez-la pour continuer :'
+              : 'Plusieurs invitations correspondent — sélectionnez la vôtre :');
             select.innerHTML = '<option value="">— Choisir —</option>' + results.map(function (r) {
               return '<option value="' + r.id + '">' + escapeHtml(r.nom) + '</option>';
             }).join('');
