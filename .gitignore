@@ -2,5 +2,6 @@
 
 # Galerie privée : ni les photos ni le mot de passe ne vont sur GitHub
 photos/config.php
+photos/config-complet.php
 photos/prive/*
 !photos/prive/.htaccess

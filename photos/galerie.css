@@ -31,7 +31,7 @@ button { font:inherit; cursor:pointer; }
 .barre a { color:#fff; border:1px solid var(--or); padding:8px 18px; border-radius:999px; text-decoration:none; }
 .quitter { text-align:center; padding:28px; }
 .quitter button { border:0; background:none; color:var(--doux); text-decoration:underline; }
-@media (max-width:480px) { .onglets { gap:6px; padding:10px 6px; flex-wrap:nowrap; } .onglets button { padding:7px 11px; font-size:15px; white-space:nowrap; } .entete img { width:56px; } }
+@media (max-width:480px) { .onglets { gap:6px; padding:10px 6px; flex-wrap:wrap; } .onglets button { padding:7px 11px; font-size:15px; white-space:nowrap; } .entete img { width:56px; } }
 /* Sans téléchargement : ni menu d'appui long, ni sélection, ni impression */
 .protege, .protege img { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
 .protege img { -webkit-user-drag:none; }
