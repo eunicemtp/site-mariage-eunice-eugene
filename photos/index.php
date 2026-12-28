@@ -36,7 +36,10 @@ if ($ouvert) {
         if ($cle !== ALBUM_RESERVE) $photos = array_values(array_filter($photos, fn($n) => !est_reservee($n)));
         $photos = array_values(preg_grep('/^\d{5}$/', $photos)); // ignore les fichiers non numérotés
         sort($photos);
-        $albums[$cle] = ['titre' => $titre, 'date' => $date, 'photos' => $photos];
+        $videos = array_map(fn($f) => basename($f, '.mp4'), glob(__DIR__ . "/prive/$cle/video/*.mp4") ?: []);
+        $videos = array_values(preg_grep('/^\d{5}$/', $videos));
+        sort($videos);
+        $albums[$cle] = ['titre' => $titre, 'date' => $date, 'photos' => $photos, 'videos' => $videos];
     }
 }
 header('Cache-Control: no-store');
@@ -47,15 +50,15 @@ header('Cache-Control: no-store');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Nos photos — Eunice &amp; Eugène</title>
+<title>Nos photos et vidéos — Eunice &amp; Eugène</title>
 <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="galerie.css?v=4">
+<link rel="stylesheet" href="galerie.css?v=5">
 </head>
 <body>
 <header class="entete">
   <img src="../images/logo.svg" alt="Eunice &amp; Eugène">
-  <h1>Nos photos</h1>
+  <h1>Nos photos et vidéos</h1>
   <p>Eunice &amp; Eugène · 20 et 21 novembre 2026</p>
 </header>
 
@@ -64,7 +67,7 @@ header('Cache-Control: no-store');
   <form method="post">
     <label for="mdp">Cet espace est privé. Entrez le mot de passe.</label>
     <input type="password" id="mdp" name="mdp" required autofocus autocomplete="current-password">
-    <button type="submit">Voir les photos</button>
+    <button type="submit">Entrer</button>
     <?php if ($erreur): ?><p class="erreur" role="alert"><?= htmlspecialchars($erreur) ?></p><?php endif; ?>
   </form>
 </main>
@@ -75,19 +78,21 @@ header('Cache-Control: no-store');
   <?php endforeach; ?>
 </nav>
 <p class="date-album" id="dateAlbum"></p>
+<div class="types" id="types"></div>
 <main class="grille" id="grille"></main>
 
-<div class="visionneuse" id="visionneuse" hidden role="dialog" aria-modal="true" aria-label="Photo en grand">
+<div class="visionneuse" id="visionneuse" hidden role="dialog" aria-modal="true" aria-label="Affichage en grand">
   <button type="button" class="fermer" aria-label="Fermer">✕</button>
-  <button type="button" class="prec" aria-label="Photo précédente">‹</button>
+  <button type="button" class="prec" aria-label="Précédent">‹</button>
   <img id="grande" alt="">
-  <button type="button" class="suiv" aria-label="Photo suivante">›</button>
+  <video id="film" controls playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback hidden></video>
+  <button type="button" class="suiv" aria-label="Suivant">›</button>
   <div class="barre"><span id="compteur"></span><?php if (TELECHARGEMENT): ?><a id="telecharger">Télécharger</a><?php endif; ?></div>
 </div>
 
 <form method="post" class="quitter"><button name="quitter" value="1">Se déconnecter</button></form>
 <script>const ALBUMS = <?= json_encode($albums, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
-<script src="galerie.js?v=2"></script>
+<script src="galerie.js?v=3"></script>
 <?php endif; ?>
 </body>
 </html>

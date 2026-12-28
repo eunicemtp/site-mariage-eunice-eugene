@@ -36,3 +36,11 @@ button { font:inherit; cursor:pointer; }
 .protege, .protege img { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
 .protege img { -webkit-user-drag:none; }
 @media print { .protege { display:none; } }
+/* Vidéos */
+.types { display:flex; justify-content:center; gap:4px; margin:0 0 14px; }
+.types button { padding:6px 16px; border:0; border-bottom:2px solid transparent; background:none; color:var(--doux); }
+.types button[aria-pressed="true"] { border-bottom-color:var(--or); color:var(--encre); font-weight:500; }
+.grille button.est-video { position:relative; }
+.grille button.est-video::after { content:"▶"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; line-height:44px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; font-size:17px; padding-left:3px; pointer-events:none; }
+.visionneuse video { max-width:100%; width:auto; height:calc(100dvh - 150px); object-fit:contain; }
+.protege video { -webkit-touch-callout:none; }
