@@ -16,6 +16,7 @@
       bouton.type = 'button';
       const img = document.createElement('img');
       img.loading = 'lazy';
+      img.draggable = false;
       img.src = url(n, 'mini');
       img.alt = `${ALBUMS[cle].titre}, photo ${i + 1}`;
       bouton.append(img);
@@ -31,7 +32,8 @@
     grande.src = url(n, 'grand');
     grande.alt = `${ALBUMS[album].titre}, photo ${position + 1}`;
     document.getElementById('compteur').textContent = `${position + 1} / ${photos.length}`;
-    document.getElementById('telecharger').href = url(n, 'grand') + '&telecharger=1';
+    const lien = document.getElementById('telecharger');
+    if (lien) lien.href = url(n, 'grand') + '&telecharger=1';
     boite.hidden = false;
     document.body.classList.add('fige');
   }
@@ -61,6 +63,17 @@
     if (Math.abs(ecart) > 50) ouvrir(position + (ecart < 0 ? 1 : -1));
     depart = null;
   });
+
+  // Freine la copie : pas de clic droit, d'appui long, de glisser ni d'enregistrement de la page.
+  // Une capture d'écran, elle, ne peut pas être empêchée par un site web.
+  if (!document.getElementById('telecharger')) {
+    grande.draggable = false;
+    document.body.classList.add('protege');
+    ['contextmenu', 'dragstart'].forEach(type => document.addEventListener(type, e => e.preventDefault()));
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && ['s', 'p'].includes(e.key.toLowerCase())) e.preventDefault();
+    });
+  }
 
   afficher(Object.keys(ALBUMS)[0]);
 })();

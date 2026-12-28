@@ -1,15 +1,23 @@
 <?php
 // Réglages partagés entre la page et l'envoi des photos.
+const TELECHARGEMENT = false; // passer à true pour proposer « Télécharger »
 const ALBUMS = [
     'coutumier' => ['Coutumier', '20 novembre 2026'],
     'ceremonie' => ['Cérémonie', '21 novembre 2026'],
     'soiree'    => ['Soirée', '21 novembre 2026'],
 ];
 
+// Toujours en https, pour que le mot de passe ne circule jamais en clair (sauf en essai local).
+$https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+if (!$https && preg_match('/(^|\.)maison-ee\.be$/i', $_SERVER['HTTP_HOST'] ?? '')) {
+    header('Location: https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'], true, 301);
+    exit;
+}
+
 session_name('ee_photos');
 session_set_cookie_params([
     'path'     => '/',
-    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'secure'   => $https,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);

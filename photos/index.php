@@ -43,7 +43,7 @@ header('Cache-Control: no-store');
 <title>Nos photos — Eunice &amp; Eugène</title>
 <link rel="icon" type="image/svg+xml" href="../images/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="galerie.css?v=2">
+<link rel="stylesheet" href="galerie.css?v=3">
 </head>
 <body>
 <header class="entete">
@@ -75,12 +75,12 @@ header('Cache-Control: no-store');
   <button type="button" class="prec" aria-label="Photo précédente">‹</button>
   <img id="grande" alt="">
   <button type="button" class="suiv" aria-label="Photo suivante">›</button>
-  <div class="barre"><span id="compteur"></span><a id="telecharger">Télécharger</a></div>
+  <div class="barre"><span id="compteur"></span><?php if (TELECHARGEMENT): ?><a id="telecharger">Télécharger</a><?php endif; ?></div>
 </div>
 
 <form method="post" class="quitter"><button name="quitter" value="1">Se déconnecter</button></form>
 <script>const ALBUMS = <?= json_encode($albums, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
-<script src="galerie.js?v=1"></script>
+<script src="galerie.js?v=2"></script>
 <?php endif; ?>
 </body>
 </html>
