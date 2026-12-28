@@ -34,6 +34,7 @@ if ($ouvert) {
         if (!album_autorise($cle, $niveau)) continue;
         $photos = array_map(fn($f) => basename($f, '.jpg'), glob(__DIR__ . "/prive/$cle/mini/*.jpg") ?: []);
         if ($cle !== ALBUM_RESERVE) $photos = array_values(array_filter($photos, fn($n) => !est_reservee($n)));
+        $photos = array_values(preg_grep('/^\d{5}$/', $photos)); // ignore les fichiers non numérotés
         sort($photos);
         $albums[$cle] = ['titre' => $titre, 'date' => $date, 'photos' => $photos];
     }
